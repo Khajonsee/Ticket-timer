@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ห้องทดลองเสมือน: เครื่องเคาะสัญญาณเวลา | ครูสายเฟี้ยว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1533; --bg2:#0d1a3f; --navy:#13235B; --navy2:#1B2E6E;
+    --gold:#F4B740; --gold-d:#C98A1F; --teal:#1FA39A; --teal-d:#157d76;
+    --coral:#EE7B4D; --green:#2E9E6B; --red:#e0556b; --steel:#2E63B8;
+    --ink:#16203a; --muted:#5b6b8c; --line:#dde5f2;
+    --card:#F3F6FC; --paper:#FBF7EA; --white:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Sarabun',sans-serif; color:#eaf0ff;
+    background:
+      radial-gradient(1100px 600px at 80% -10%, #1a2a66 0%, rgba(26,42,102,0) 60%),
+      radial-gradient(900px 500px at 0% 100%, #16235a 0%, rgba(22,35,90,0) 55%),
+      var(--bg);
+    min-height:100vh; line-height:1.5;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7}
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:22px 16px 60px}
+  h1,h2,h3,.k{font-family:'Kanit',sans-serif;font-weight:600}
+
+  header.hero{text-align:left;margin-bottom:18px}
+  .badge{display:inline-flex;align-items:center;gap:7px;background:rgba(244,183,64,.14);
+    border:1px solid rgba(244,183,64,.5);color:var(--gold);font-family:'Kanit';font-weight:600;
+    font-size:13px;padding:5px 13px;border-radius:30px;letter-spacing:.3px}
+  header.hero h1{font-size:clamp(23px,4.4vw,36px);margin:12px 0 4px;color:#fff;line-height:1.2}
+  header.hero h1 .lite{color:var(--gold)}
+  header.hero p{margin:0;color:#b9c6e8;font-size:15px;max-width:760px}
+
+  .card{background:var(--card);color:var(--ink);border-radius:18px;padding:18px 18px 20px;
+    margin:16px 0;box-shadow:0 18px 40px -20px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.06)}
+  .card.dark{background:linear-gradient(160deg,var(--navy2),var(--navy));color:#eaf0ff;border:1px solid rgba(244,183,64,.18)}
+  .step-tag{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;
+    font-family:'Kanit';font-weight:600;font-size:13px;padding:5px 14px;border-radius:30px;margin-bottom:4px}
+  .card h2{font-size:clamp(18px,3vw,23px);margin:10px 0 4px;color:var(--navy)}
+  .card.dark h2{color:#fff}
+  .sub{color:var(--muted);font-size:14.5px;margin:2px 0 14px}
+  .card.dark .sub{color:#aebbe0}
+
+  /* controls */
+  .ctrl-grid{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+  .ctrl-block{flex:1 1 260px;min-width:240px}
+  .lbl{font-family:'Kanit';font-weight:500;font-size:13.5px;color:var(--navy);margin:0 0 8px;display:flex;align-items:center;gap:7px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .mode-btn{cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:13px;
+    padding:11px 10px;text-align:center;transition:.15s;font-family:'Kanit';font-weight:500;font-size:13.5px;color:var(--ink)}
+  .mode-btn .em{display:block;font-size:21px;margin-bottom:3px}
+  .mode-btn .ds{display:block;font-size:11px;color:var(--muted);font-family:'Sarabun'}
+  .mode-btn:hover{border-color:var(--teal)}
+  .mode-btn.on{border-color:var(--teal);background:rgba(31,163,154,.10);box-shadow:0 0 0 3px rgba(31,163,154,.12)}
+  .mode-btn.on .em{filter:none}
+
+  .sliders{margin-top:4px}
+  .sld-row{margin:0 0 12px}
+  .sld-row.dim{opacity:.4;pointer-events:none}
+  .sld-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:5px}
+  .sld-head b{font-family:'Kanit';font-weight:600;color:var(--navy)}
+  .sld-head .val{font-family:'Kanit';font-weight:700;color:var(--teal-d);font-size:15px}
+  input[type=range]{width:100%;height:6px;border-radius:6px;appearance:none;background:#d6e0f2;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--teal);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;cursor:pointer}
+
+  .runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+  .btn{cursor:pointer;border:none;border-radius:12px;font-family:'Kanit';font-weight:600;font-size:15px;
+    padding:11px 22px;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .btn-go{background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#3a2700;box-shadow:0 8px 18px -8px rgba(244,183,64,.8)}
+  .btn-go:hover{transform:translateY(-1px)}
+  .btn-ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--navy)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .speed{display:inline-flex;gap:0;border:2px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+  .speed button{border:none;background:#fff;padding:9px 12px;font-family:'Kanit';font-weight:500;font-size:13px;cursor:pointer;color:var(--muted)}
+  .speed button.on{background:var(--navy);color:#fff}
+
+  canvas{display:block;width:100%;border-radius:14px}
+  .sim-wrap{background:linear-gradient(180deg,#0c1838,#0a1430);border-radius:14px;padding:8px;margin-top:14px;border:1px solid rgba(244,183,64,.15)}
+  .readout{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pill{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 13px;font-size:13.5px;color:var(--muted)}
+  .pill b{font-family:'Kanit';font-weight:700;color:var(--navy);font-size:16px;margin-left:3px}
+  .pill.t b{color:var(--teal-d)} .pill.x b{color:var(--gold-d)} .pill.v b{color:var(--coral)}
+
+  .tape-wrap{background:#0c1838;border-radius:12px;padding:10px;border:1px solid rgba(255,255,255,.07)}
+  .grp-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px;font-size:14px}
+  .chip{cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:30px;padding:6px 15px;
+    font-family:'Kanit';font-weight:500;font-size:13.5px;color:var(--ink)}
+  .chip.on{background:var(--gold);border-color:var(--gold-d);color:#3a2700}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px;background:#fff;border-radius:10px;overflow:hidden}
+  th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+  th{background:var(--navy);color:#fff;font-family:'Kanit';font-weight:500;font-size:13px}
+  tbody tr:nth-child(even){background:#f7faff}
+  td input{width:74px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px;font-family:'Sarabun';font-size:14px;color:var(--ink)}
+  td input.ok{border-color:var(--green);background:rgba(46,158,107,.08)}
+  td input.no{border-color:var(--red);background:rgba(224,85,107,.08)}
+  td.auto{font-family:'Kanit';font-weight:600;color:var(--navy)}
+  .tbl-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;align-items:center}
+  .res{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14.5px;display:none}
+  .res.show{display:block}
+  .res.good{background:rgba(46,158,107,.12);border:1px solid rgba(46,158,107,.4);color:#1c6e4a}
+  .res b{font-family:'Kanit'}
+
+  .hint{display:flex;gap:10px;align-items:flex-start;background:rgba(31,163,154,.10);border-left:4px solid var(--teal);
+    padding:11px 13px;border-radius:0 10px 10px 0;font-size:14px;color:#11534e;margin-top:10px}
+  .hint .ic{font-size:18px}
+  .q-list{margin:8px 0 0;padding:0;list-style:none}
+  .q-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.15)}
+  .q-list li:last-child{border:none}
+  .q-num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#3a2700;
+    font-family:'Kanit';font-weight:700;font-size:13px;display:grid;place-items:center}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot-key{width:12px;height:12px;border-radius:50%}
+  footer{text-align:center;color:#7f8cb5;font-size:12.5px;margin-top:28px}
+  @media(max-width:560px){
+    .modes{grid-template-columns:1fr 1fr}
+    .card{padding:15px 13px 17px}
+    td input{width:58px}
+    th,td{padding:7px 4px;font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<canvas class="stars" id="stars"></canvas>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">⚛︎ ห้องทดลองฟิสิกส์เสมือน • EXPLORE</span>
+    <h1>เครื่องเคาะสัญญาณเวลา <span class="lite">(Ticker Timer)</span> จำลอง</h1>
+    <p>ทดลองได้เหมือนของจริง — เลือกแบบการเคลื่อนที่ แล้วปล่อยรถลากแถบกระดาษ เครื่องจะเคาะจุด 50 ครั้งต่อวินาที จากนั้นนำแถบกระดาษมาวัดระยะ กรอกตาราง และสร้างกราฟความเร็ว–เวลาด้วยตัวเอง</p>
+  </header>
+
+  <!-- ===== SIMULATOR ===== -->
+  <section class="card">
+    <span class="step-tag">① ตั้งค่าและปล่อยรถ</span>
+    <h2>เลือกแบบการเคลื่อนที่ แล้วกด “เริ่มเคาะ”</h2>
+    <p class="sub">ลองทายก่อนกดเริ่ม: จุดบนแถบกระดาษจะห่างเท่ากัน ห่างขึ้น หรือถี่ลง?</p>
+
+    <div class="ctrl-grid">
+      <div class="ctrl-block">
+        <div class="lbl">🚗 แบบการเคลื่อนที่</div>
+        <div class="modes" id="modes">
+          <div class="mode-btn on" data-mode="const"><span class="em">➡️</span>ความเร็วคงที่<span class="ds">a = 0</span></div>
+          <div class="mode-btn" data-mode="accel"><span class="em">🚀</span>ความเร่ง<span class="ds">เร็วขึ้น</span></div>
+          <div class="mode-btn" data-mode="decel"><span class="em">🛑</span>ความหน่วง<span class="ds">ช้าลง</span></div>
+          <div class="mode-btn" data-mode="custom"><span class="em">🎛️</span>กำหนดเอง<span class="ds">ปรับสไลเดอร์</span></div>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="lbl">🎚️ ค่าเริ่มต้น (โหมดกำหนดเอง)</div>
+        <div class="sliders">
+          <div class="sld-row dim" id="row-v0">
+            <div class="sld-head"><b>ความเร็วต้น (u)</b><span class="val"><span id="v0val">25</span> cm/s</span></div>
+            <input type="range" id="v0" min="0" max="60" step="1" value="25">
+          </div>
+          <div class="sld-row dim" id="row-a">
+            <div class="sld-head"><b>ความเร่ง (a)</b><span class="val"><span id="aval">0</span> cm/s²</span></div>
+            <input type="range" id="a" min="-50" max="50" step="1" value="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="runbar">
+      <button class="btn btn-go" id="goBtn">▶ เริ่มเคาะ</button>
+      <button class="btn btn-ghost" id="resetBtn">↺ ล้าง</button>
+      <div class="speed" id="speed">
+        <button data-s="5">ช้า</button>
+        <button data-s="11" class="on">ปกติ</button>
+        <button data-s="24">เร็ว</button>
+        <button data-s="0">ทันที</button>
+      </div>
+    </div>
+
+    <div class="sim-wrap"><canvas id="sim" data-h="300"></canvas></div>
+    <div class="readout">
+      <span class="pill">ความถี่<b>50 Hz</b></span>
+      <span class="pill">1 ช่วงจุด<b>1/50 s</b></span>
+      <span class="pill t">เวลา<b id="roT">0.00</b> s</span>
+      <span class="pill x">ระยะทาง<b id="roX">0.0</b> cm</span>
+      <span class="pill v">ความเร็วขณะนี้<b id="roV">0.0</b> cm/s</span>
+      <span class="pill">จำนวนจุด<b id="roN">0</b></span>
+    </div>
+  </section>
+
+  <!-- ===== TAPE ===== -->
+  <section class="card">
+    <span class="step-tag" style="background:var(--gold);color:#3a2700">② แถบกระดาษที่ได้</span>
+    <h2>นำแถบกระดาษมาวัด — จับกลุ่มจุด</h2>
+    <p class="sub">เลือกว่าจะนับ “กี่จุดเป็น 1 ช่วง” (ของจริงนิยมจับทุก 5 จุด เพื่อให้วัดง่าย) แล้วสังเกตความกว้างของแต่ละช่วง</p>
+    <div class="grp-ctrl">
+      <span class="lbl" style="margin:0">จับกลุ่มทุก:</span>
+      <span class="chip" data-g="2">2 จุด</span>
+      <span class="chip on" data-g="5">5 จุด</span>
+      <span class="chip" data-g="6">6 จุด</span>
+      <span class="chip" data-g="10">10 จุด</span>
+    </div>
+    <div class="tape-wrap"><canvas id="tape" data-h="160"></canvas></div>
+    <div class="legend">
+      <span><i class="dot-key" style="background:#11264f"></i> จุดที่เครื่องเคาะ</span>
+      <span><i class="dot-key" style="background:var(--gold)"></i> เส้นแบ่งช่วง</span>
+      <span>ช่วงกว้าง = เร็ว &nbsp;|&nbsp; ช่วงแคบ = ช้า</span>
+    </div>
+    <div class="hint"><span class="ic">💡</span><div id="tapeHint">ปล่อยรถในขั้นที่ ① ก่อน แล้วแถบกระดาษจะปรากฏที่นี่</div></div>
+  </section>
+
+  <!-- ===== ANALYSIS ===== -->
+  <section class="card">
+    <span class="step-tag" style="background:var(--steel)">③ วิเคราะห์ข้อมูล</span>
+    <h2>กรอกตารางบันทึกผล แล้วหาอัตราเร็วเฉลี่ย</h2>
+    <p class="sub">ช่องระยะทางวัดมาให้แล้ว — นักเรียนคำนวณ “อัตราเร็วเฉลี่ย = ระยะทาง ÷ เวลา” เอง แล้วกดตรวจคำตอบ</p>
+    <div style="overflow-x:auto">
+      <table id="dataTbl">
+        <thead><tr>
+          <th>ช่วงที่</th><th>ระยะทาง (cm)</th><th>จำนวนช่วงจุด</th>
+          <th>เวลา = ช่วง × (1/50) s</th><th>อัตราเร็วเฉลี่ย (cm/s)</th>
+        </tr></thead>
+        <tbody id="tblBody"><tr><td colspan="5" style="color:var(--muted);padding:18px">ยังไม่มีข้อมูล — ปล่อยรถก่อนนะคะ</td></tr></tbody>
+      </table>
+    </div>
+    <div class="tbl-actions">
+      <button class="btn btn-ghost" id="checkBtn">✓ ตรวจคำตอบ</button>
+      <button class="btn btn-ghost" id="revealBtn">👁 แสดงเฉลย</button>
+    </div>
+    <div class="res good" id="accRes"></div>
+  </section>
+
+  <!-- ===== GRAPH ===== -->
+  <section class="card dark">
+    <span class="step-tag" style="background:var(--coral)">④ กราฟความเร็ว–เวลา</span>
+    <h2>นำอัตราเร็วเฉลี่ยแต่ละช่วงมาพล็อตกราฟ</h2>
+    <p class="sub">รูปร่างของกราฟบอกชนิดการเคลื่อนที่ — เส้นแนวราบ = ความเร็วคงที่, เส้นเฉียงขึ้น = ความเร่ง, เส้นเฉียงลง = ความหน่วง</p>
+    <canvas id="graph" data-h="320" style="background:#0a1430;border:1px solid rgba(255,255,255,.08)"></canvas>
+    <div id="graphMsg" style="text-align:center;color:#9fb0dd;font-size:14px;margin-top:8px">— ยังไม่มีข้อมูลกราฟ —</div>
+  </section>
+
+  <!-- ===== QUESTIONS ===== -->
+  <section class="card dark">
+    <span class="step-tag" style="background:var(--teal)">คำถามท้ายกิจกรรม</span>
+    <h2>ชวนคิด ก่อนเข้าสู่ขั้นอธิบาย</h2>
+    <ul class="q-list">
+      <li><span class="q-num">1</span><div>ระยะระหว่างจุดบอกอะไรเกี่ยวกับการเคลื่อนที่ของรถ? ถ้าจุดห่างขึ้นเรื่อยๆ แสดงว่ารถมีการเคลื่อนที่แบบใด?</div></li>
+      <li><span class="q-num">2</span><div>อัตราเร็วเฉลี่ยของช่วงที่เลือก เท่ากับเท่าใด? และคำนวณได้อย่างไรจากแถบกระดาษ?</div></li>
+      <li><span class="q-num">3</span><div>ถ้าความเร็วเปลี่ยนไปในแต่ละช่วงอย่างสม่ำเสมอ ปริมาณใดที่บอกว่า “ความเร็วเปลี่ยนเร็วแค่ไหน”? (คำใบ้: ความเร่ง)</div></li>
+      <li><span class="q-num">4</span><div>ระยะทาง กับ การกระจัด ของรถในการทดลองนี้ เท่ากันหรือไม่ เพราะเหตุใด?</div></li>
+    </ul>
+  </section>
+
+  <footer>สื่อการเรียนรู้ฟิสิกส์ ม.5 • หน่วยที่ 1 การเคลื่อนที่แนวตรง • ครูสายเฟี้ยว</footer>
+</div>
+
+<script>
+"use strict";
+// ---------- polyfill roundRect ----------
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    if(typeof r==='number') r={tl:r,tr:r,br:r,bl:r};
+    this.beginPath();this.moveTo(x+r.tl,y);
+    this.lineTo(x+w-r.tr,y);this.arcTo(x+w,y,x+w,y+r.tr,r.tr);
+    this.lineTo(x+w,y+h-r.br);this.arcTo(x+w,y+h,x+w-r.br,y+h,r.br);
+    this.lineTo(x+r.bl,y+h);this.arcTo(x,y+h,x,y+h-r.bl,r.bl);
+    this.lineTo(x,y+r.tl);this.arcTo(x,y,x+r.tl,y,r.tl);this.closePath();return this;};
+}
+const $=s=>document.querySelector(s);
+const fmt=(n,d=1)=>Number(n).toFixed(d);
+
+// ---------- starfield ----------
+(function(){
+  const c=$('#stars'),x=c.getContext('2d');
+  function sz(){c.width=innerWidth;c.height=innerHeight;draw();}
+  function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    for(let i=0;i<90;i++){
+      const px=(i*9301+49297)%c.width, py=((i*233280)%c.height), r=((i*7)%3)*0.5+0.3;
+      x.globalAlpha=((i*13)%100)/180+0.15; x.fillStyle='#cdd8ff';
+      x.beginPath();x.arc(px,py,r,0,7);x.fill();
+    }
+    x.globalAlpha=1;
+  }
+  addEventListener('resize',sz);sz();
+})();
+
+// ---------- state ----------
+const F=50, T=1/F;           // 50 Hz
+let mode='const', v0=25, a=0;
+let dots=[];                  // displacement (cm) at each tick
+let totalCm=0, ranOnce=false;
+let group=5, ticksWall=11;
+const DPR=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+
+const PRESET={ const:{v0:25,a:0}, accel:{v0:6,a:42}, decel:{v0:46,a:-40} };
+
+// ---------- canvas setup helper ----------
+function setup(cv){
+  const cssW=cv.clientWidth||cv.parentElement.clientWidth;
+  const cssH=+cv.dataset.h||260;
+  cv.style.width='100%';
+  cv.style.height=cssH+'px';
+  cv.width=Math.round(cssW*DPR); cv.height=Math.round(cssH*DPR);
+  const ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0);
+  return {ctx,w:cssW,h:cssH};
+}
+
+// ---------- compute motion ----------
+function computeDots(){
+  dots=[]; const maxN=60;
+  for(let n=0;n<=maxN;n++){
+    const t=n*T, v=v0+a*t;
+    if(a<0 && v<=0){ break; }                 // stops when speed hits 0
+    let x=v0*t+0.5*a*t*t;
+    dots.push(x);
+  }
+  if(dots.length<2) dots=[0, Math.max(v0*T,0.2)];
+  totalCm=dots[dots.length-1];
+}
+
+// ====================================================
+//  SIMULATOR ANIMATION
+// ====================================================
+const simCv=$('#sim');
+let raf=null, startWall=0, running=false;
+let armPhase=0, lastTick=-1;
+
+function drawSim(xNow, nShown, vNow, tNow){
+  const {ctx,w,h}=setup(simCv);
+  ctx.clearRect(0,0,w,h);
+  const midY=h*0.56, stampX=96;
+  const usable=w-stampX-26;
+  const scale=usable/Math.max(totalCm,1);   // px per cm (live)
+
+  // direction arrow + label
+  ctx.fillStyle='#9fb0dd';ctx.font="13px Kanit";ctx.textAlign='left';
+  ctx.fillText('ทิศการเคลื่อนที่ของรถ →',stampX,24);
+
+  // tape band
+  const bandH=30;
+  ctx.fillStyle='#FBF7EA';
+  ctx.strokeStyle='#d8cda3';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(stampX-50,midY-bandH/2,w-(stampX-50)-6,bandH,4);ctx.fill();ctx.stroke();
+  // perforations
+  ctx.fillStyle='rgba(180,165,120,.5)';
+  for(let px=stampX-44;px<w-10;px+=14){ctx.beginPath();ctx.arc(px,midY-bandH/2+3,1.1,0,7);ctx.fill();ctx.beginPath();ctx.arc(px,midY+bandH/2-3,1.1,0,7);ctx.fill();}
+
+  // dots already stamped (dot i at screen = stampX + (xNow - dots[i])*scale)
+  for(let i=0;i<dots.length;i++){
+    if(dots[i]>xNow+1e-9) break;
+    const sx=stampX+(xNow-dots[i])*scale;
+    if(sx<stampX-52||sx>w-4) continue;
+    const isNew=(i===nShown-1);
+    ctx.fillStyle=isNew?'#d4373c':'#11264f';
+    ctx.beginPath();ctx.arc(sx,midY,isNew?3.6:2.6,0,7);ctx.fill();
+  }
+
+  // cart at right end (screen = stampX + xNow*scale)
+  const cartX=stampX+xNow*scale;
+  drawCart(ctx,cartX,midY,bandH);
+
+  // timer device (drawn last, on top, at left)
+  drawTimer(ctx,stampX,midY,bandH,tNow!=null);
+
+  // arm tap flash
+  const flash=running && (performance.now()/1000 - (lastTick>=0?lastTick:0))<0.05;
+  if(flash){ctx.fillStyle='rgba(244,183,64,.9)';ctx.beginPath();ctx.arc(stampX,midY,5,0,7);ctx.fill();}
+}
+
+function drawTimer(ctx,sx,midY,bandH){
+  const bw=82,bh=104,bx=sx-bw+30,by=midY-bandH/2-bh-6;
+  // body
+  ctx.fillStyle='#13235B';ctx.strokeStyle='#F4B740';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();ctx.stroke();
+  // coil window
+  ctx.fillStyle='#0a1430';ctx.beginPath();ctx.roundRect(bx+12,by+12,bw-24,30,6);ctx.fill();
+  ctx.strokeStyle='#F4B740';ctx.lineWidth=1.5;ctx.beginPath();
+  for(let i=0;i<5;i++){ctx.moveTo(bx+16+i*12,by+16);ctx.lineTo(bx+22+i*12,by+38);}ctx.stroke();
+  // label
+  ctx.fillStyle='#F4B740';ctx.font="700 15px Kanit";ctx.textAlign='center';
+  ctx.fillText('50 Hz',bx+bw/2,by+62);
+  ctx.fillStyle='#cdd8ff';ctx.font="11px Sarabun";
+  ctx.fillText('เครื่องเคาะ',bx+bw/2,by+80);
+  ctx.fillText('สัญญาณเวลา',bx+bw/2,by+94);
+  // striker arm down to tape
+  const tapTop=midY-bandH/2;
+  ctx.strokeStyle='#9aa8cf';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(sx,by+bh-2);ctx.lineTo(sx,tapTop-2);ctx.stroke();
+  // carbon disc
+  ctx.fillStyle='#cfd9f2';ctx.beginPath();ctx.arc(sx,tapTop-4,4,0,7);ctx.fill();
+}
+
+function drawCart(ctx,cx,midY,bandH){
+  const cw=46,ch=26,cy=midY-bandH/2-ch-2,cxx=cx-cw/2;
+  // link to tape
+  ctx.strokeStyle='#7d8bb5';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(cx,midY);ctx.lineTo(cx,cy+ch);ctx.stroke();
+  // body
+  ctx.fillStyle='#EE7B4D';ctx.strokeStyle='#b65631';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(cxx,cy,cw,ch,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font="10px Kanit";ctx.textAlign='center';ctx.fillText('รถ',cx,cy+17);
+  // wheels
+  ctx.fillStyle='#2a2a2a';
+  [cxx+11,cxx+cw-11].forEach(wx=>{ctx.beginPath();ctx.arc(wx,cy+ch,6,0,7);ctx.fill();
+    ctx.fillStyle='#888';ctx.beginPath();ctx.arc(wx,cy+ch,2,0,7);ctx.fill();ctx.fillStyle='#2a2a2a';});
+}
+
+function animate(now){
+  if(!startWall) startWall=now;
+  const wall=(now-startWall)/1000;
+  const ticksElapsed=wall*ticksWall;
+  const simT=ticksElapsed*T;
+  const lastT=(dots.length-1)*T;
+  const t=Math.min(simT,lastT);
+  const xNow=v0*t+0.5*a*t*t;
+  const vNow=Math.max(0,v0+a*t);
+  let nShown=0; for(let i=0;i<dots.length;i++){if(dots[i]<=xNow+1e-9)nShown=i+1;else break;}
+  if(nShown-1!==lastTick && nShown>0){ lastTick=performance.now()/1000; }
+
+  // update readout
+  $('#roT').textContent=fmt(t,2);
+  $('#roX').textContent=fmt(xNow,1);
+  $('#roV').textContent=fmt(vNow,1);
+  $('#roN').textContent=nShown;
+
+  drawSim(xNow,nShown,vNow,t);
+
+  if(simT<lastT){ raf=requestAnimationFrame(animate); }
+  else{ running=false; finishRun(); }
+}
+
+function startRun(){
+  if(running) return;
+  applyControls();
+  computeDots();
+  ranOnce=true; running=true; startWall=0; lastTick=-1;
+  $('#goBtn').disabled=true; $('#resetBtn').disabled=false;
+  if(ticksWall===0){ // instant
+    running=false;
+    const t=(dots.length-1)*T, xNow=dots[dots.length-1], vNow=Math.max(0,v0+a*t);
+    $('#roT').textContent=fmt(t,2);$('#roX').textContent=fmt(xNow,1);
+    $('#roV').textContent=fmt(vNow,1);$('#roN').textContent=dots.length;
+    drawSim(xNow,dots.length,vNow,t); finishRun();
+  } else {
+    raf=requestAnimationFrame(animate);
+  }
+}
+function finishRun(){
+  $('#goBtn').disabled=false;
+  buildTape(); buildTable(); drawGraph();
+  $('#tapeHint').innerHTML='สังเกตรูปแบบของจุด แล้วเลื่อนไปขั้น ② และ ③ เพื่อจับกลุ่มและคำนวณ';
+}
+function resetAll(){
+  if(raf)cancelAnimationFrame(raf); running=false; ranOnce=false; dots=[]; totalCm=0;
+  $('#goBtn').disabled=false;
+  ['#roT','#roX','#roV','#roN'].forEach((s,i)=>$(s).textContent=i===3?'0':(i===0?'0.00':'0.0'));
+  const {ctx,w,h}=setup(simCv);ctx.clearRect(0,0,w,h);
+  drawSimEmpty();
+  clearTape(); $('#tblBody').innerHTML='<tr><td colspan="5" style="color:var(--muted);padding:18px">ยังไม่มีข้อมูล — ปล่อยรถก่อนนะคะ</td></tr>';
+  $('#accRes').classList.remove('show');
+  $('#graphMsg').textContent='— ยังไม่มีข้อมูลกราฟ —';
+  const {ctx:gx,w:gw,h:gh}=setup($('#graph'));gx.clearRect(0,0,gw,gh);
+  $('#tapeHint').innerHTML='ปล่อยรถในขั้นที่ ① ก่อน แล้วแถบกระดาษจะปรากฏที่นี่';
+}
+function drawSimEmpty(){
+  computeDotsPreview();
+  drawSim(0,0,0,null);
+}
+function computeDotsPreview(){ applyControls(); computeDots(); }
+
+// ====================================================
+//  TAPE (analysis)
+// ====================================================
+const tapeCv=$('#tape');
+function clearTape(){const {ctx,w,h}=setup(tapeCv);ctx.clearRect(0,0,w,h);}
+function buildTape(){
+  const {ctx,w,h}=setup(tapeCv);
+  ctx.clearRect(0,0,w,h);
+  if(dots.length<2){return;}
+  const padL=18,padR=18,midY=h*0.42;
+  const scale=(w-padL-padR)/Math.max(totalCm,1);
+  const x0=d=>padL+d*scale;
+
+  // group bands
+  const nGroups=Math.floor((dots.length-1)/group);
+  const colors=['rgba(244,183,64,.18)','rgba(31,163,154,.16)'];
+  for(let g=0;g<nGroups;g++){
+    const a0=dots[g*group], a1=dots[(g+1)*group];
+    ctx.fillStyle=colors[g%2];
+    ctx.fillRect(x0(a0),midY-26,(a1-a0)*scale,52);
+    // boundary line
+    ctx.strokeStyle='#F4B740';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(x0(a1),midY-30);ctx.lineTo(x0(a1),midY+30);ctx.stroke();ctx.setLineDash([]);
+    // label (only if band wide enough to avoid overlap)
+    const bandPx=(a1-a0)*scale;
+    if(bandPx>34){
+      ctx.fillStyle='#cdd8ff';ctx.font="11px Kanit";ctx.textAlign='center';
+      ctx.fillText('ช่วง '+(g+1),(x0(a0)+x0(a1))/2,midY-32);
+    }
+  }
+  // start boundary
+  ctx.strokeStyle='#F4B740';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(x0(0),midY-30);ctx.lineTo(x0(0),midY+30);ctx.stroke();ctx.setLineDash([]);
+
+  // tape strip
+  ctx.fillStyle='#FBF7EA';ctx.strokeStyle='#d8cda3';ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(padL-6,midY-13,w-padL-padR+12,26,4);ctx.fill();ctx.stroke();
+
+  // dots
+  for(let i=0;i<dots.length;i++){
+    ctx.fillStyle=(i%group===0)?'#d4373c':'#11264f';
+    ctx.beginPath();ctx.arc(x0(dots[i]),midY,(i%group===0)?3.2:2.4,0,7);ctx.fill();
+  }
+  // cm ruler
+  const rulerY=midY+44;
+  ctx.strokeStyle='#5b6b8c';ctx.lineWidth=1;ctx.beginPath();
+  ctx.moveTo(x0(0),rulerY);ctx.lineTo(x0(totalCm),rulerY);ctx.stroke();
+  ctx.fillStyle='#9fb0dd';ctx.font="10px Sarabun";ctx.textAlign='center';
+  const stepCm=totalCm>30?10:(totalCm>14?5:2);
+  for(let c=0;c<=totalCm+0.001;c+=stepCm){
+    ctx.beginPath();ctx.moveTo(x0(c),rulerY-4);ctx.lineTo(x0(c),rulerY+4);ctx.stroke();
+    ctx.fillText(c+(c===0?' cm':''),x0(c),rulerY+16);
+  }
+
+  // hint by mode
+  let msg;
+  if(a===0) msg='จุดห่างเท่าๆ กันตลอด → รถเคลื่อนที่ด้วย <b>ความเร็วคงที่</b> (a = 0)';
+  else if(a>0) msg='จุดห่างขึ้นเรื่อยๆ → รถ <b>เร็วขึ้น</b> มีความเร่ง (a เป็นบวก ทิศเดียวกับการเคลื่อนที่)';
+  else msg='จุดถี่ลงเรื่อยๆ → รถ <b>ช้าลง</b> มีความหน่วง (a เป็นลบ ทิศตรงข้ามการเคลื่อนที่)';
+  $('#tapeHint').innerHTML=msg;
+}
+
+// ====================================================
+//  DATA TABLE
+// ====================================================
+let correctV=[];
+function groupData(){
+  const nGroups=Math.floor((dots.length-1)/group);
+  const rows=[];
+  for(let g=0;g<nGroups;g++){
+    const dist=dots[(g+1)*group]-dots[g*group];
+    const time=group*T;
+    rows.push({i:g+1,dist,ticks:group,time,v:dist/time});
+  }
+  return rows;
+}
+function buildTable(){
+  const rows=groupData(); correctV=rows.map(r=>r.v);
+  let html='';
+  rows.forEach((r,idx)=>{
+    html+=`<tr>
+      <td class="auto">${r.i}</td>
+      <td class="auto">${fmt(r.dist,2)}</td>
+      <td>${r.ticks}</td>
+      <td>${fmt(r.time,2)}</td>
+      <td><input type="number" step="0.1" data-i="${idx}" placeholder="?"></td>
+    </tr>`;
+  });
+  $('#tblBody').innerHTML=html||'<tr><td colspan="5">—</td></tr>';
+  $('#accRes').classList.remove('show');
+}
+function checkTable(){
+  const ins=document.querySelectorAll('#tblBody input');
+  let allOk=ins.length>0;
+  ins.forEach(inp=>{
+    const i=+inp.dataset.i, val=parseFloat(inp.value);
+    inp.classList.remove('ok','no');
+    if(isNaN(val)){allOk=false;return;}
+    const tol=Math.max(0.6, correctV[i]*0.03);
+    if(Math.abs(val-correctV[i])<=tol) inp.classList.add('ok');
+    else{inp.classList.add('no');allOk=false;}
+  });
+  showAccel(allOk?'เก่งมากค่ะ! คำนวณอัตราเร็วถูกต้องทุกช่วง 🎉 ':'');
+}
+function revealTable(){
+  document.querySelectorAll('#tblBody input').forEach(inp=>{
+    const i=+inp.dataset.i; inp.value=fmt(correctV[i],1); inp.classList.remove('no');inp.classList.add('ok');
+  });
+  showAccel('');
+}
+function showAccel(prefix){
+  const rows=groupData();
+  if(rows.length<2){$('#accRes').classList.remove('show');return;}
+  const t0=rows[0].time*0.5, tL=(rows.length-0.5)*rows[0].time;
+  const aCalc=(rows[rows.length-1].v-rows[0].v)/((rows.length-1)*rows[0].time);
+  let extra;
+  if(Math.abs(a)<0.5) extra='อัตราเร็วเฉลี่ยเกือบเท่ากันทุกช่วง → <b>ความเร่ง ≈ 0</b> ยืนยันว่าเป็นการเคลื่อนที่ด้วยความเร็วคงที่';
+  else extra=`ความเร็วเปลี่ยนสม่ำเสมอ → ความเร่งที่คำนวณจากข้อมูล <b>a ≈ ${fmt(aCalc,1)} cm/s²</b> (ค่าที่ตั้งไว้ = ${fmt(a,0)} cm/s²)`;
+  $('#accRes').innerHTML=prefix+extra;
+  $('#accRes').classList.add('show');
+}
+
+// ====================================================
+//  V-T GRAPH
+// ====================================================
+function drawGraph(){
+  const cv=$('#graph');const {ctx,w,h}=setup(cv);
+  ctx.clearRect(0,0,w,h);
+  const rows=groupData();
+  if(rows.length<1){$('#graphMsg').textContent='— ยังไม่มีข้อมูลกราฟ —';return;}
+  const padL=52,padR=22,padT=20,padB=42;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const pts=rows.map((r,i)=>({t:(i+0.5)*r.time, v:r.v}));
+  const tMax=rows.length*rows[0].time;
+  const vMax=Math.max(...pts.map(p=>p.v))*1.15+1;
+  const X=t=>padL+(t/tMax)*plotW;
+  const Y=v=>padT+plotH-(v/vMax)*plotH;
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.fillStyle='#9fb0dd';ctx.font="11px Sarabun";
+  const vStep=niceStep(vMax,5);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=vMax;v+=vStep){ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(w-padR,Y(v));ctx.stroke();ctx.fillText(Math.round(v),padL-8,Y(v));}
+  // axes
+  ctx.strokeStyle='#9fb0dd';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(padL,padT);ctx.lineTo(padL,padT+plotH);ctx.lineTo(w-padR,padT+plotH);ctx.stroke();
+  // x ticks
+  ctx.textAlign='center';ctx.textBaseline='top';
+  const tStep=niceStep(tMax,5);
+  for(let t=0;t<=tMax+1e-6;t+=tStep){ctx.beginPath();ctx.moveTo(X(t),padT+plotH);ctx.lineTo(X(t),padT+plotH+4);ctx.stroke();ctx.fillText(fmt(t,2),X(t),padT+plotH+8);}
+  // labels
+  ctx.fillStyle='#cdd8ff';ctx.font="600 12px Kanit";
+  ctx.fillText('เวลา t (s)',padL+plotW/2,h-16);
+  ctx.save();ctx.translate(16,padT+plotH/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('ความเร็ว v (cm/s)',0,0);ctx.restore();
+  // best-fit line
+  if(pts.length>=2){
+    ctx.strokeStyle='rgba(244,183,64,.55)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(X(pts[0].t),Y(pts[0].v));ctx.lineTo(X(pts[pts.length-1].t),Y(pts[pts.length-1].v));ctx.stroke();ctx.setLineDash([]);
+  }
+  // points
+  pts.forEach(p=>{
+    ctx.fillStyle='#1FA39A';ctx.strokeStyle='#fff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(X(p.t),Y(p.v),5,0,7);ctx.fill();ctx.stroke();
+  });
+  let shape=a===0?'เส้นแนวราบ → ความเร็วคงที่':(a>0?'เส้นเฉียงขึ้น → ความเร่ง (เร็วขึ้น)':'เส้นเฉียงลง → ความหน่วง (ช้าลง)');
+  $('#graphMsg').innerHTML='จุดสีเขียว = อัตราเร็วเฉลี่ยแต่ละช่วง • <b style="color:#F4B740">'+shape+'</b>';
+}
+function niceStep(max,target){
+  const raw=max/target;const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const n=raw/mag; let s; if(n<1.5)s=1;else if(n<3)s=2;else if(n<7)s=5;else s=10;
+  return s*mag;
+}
+
+// ====================================================
+//  CONTROLS WIRING
+// ====================================================
+function applyControls(){
+  if(mode==='custom'){ v0=+$('#v0').value; a=+$('#a').value; }
+  else { v0=PRESET[mode].v0; a=PRESET[mode].a; }
+}
+$('#modes').addEventListener('click',e=>{
+  const b=e.target.closest('.mode-btn');if(!b)return;
+  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); mode=b.dataset.mode;
+  const custom=mode==='custom';
+  $('#row-v0').classList.toggle('dim',!custom);
+  $('#row-a').classList.toggle('dim',!custom);
+  if(!custom){ $('#v0').value=PRESET[mode].v0; $('#a').value=PRESET[mode].a; syncSld(); }
+  resetAll();
+});
+function syncSld(){ $('#v0val').textContent=$('#v0').value; $('#aval').textContent=$('#a').value; }
+$('#v0').addEventListener('input',()=>{syncSld();if(mode==='custom')drawSimEmpty();});
+$('#a').addEventListener('input',()=>{syncSld();if(mode==='custom')drawSimEmpty();});
+
+$('#speed').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#speed button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); ticksWall=+b.dataset.s;
+});
+$('#goBtn').addEventListener('click',startRun);
+$('#resetBtn').addEventListener('click',resetAll);
+
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); group=+c.dataset.g;
+  if(ranOnce){ buildTape(); buildTable(); drawGraph(); }
+}));
+$('#checkBtn').addEventListener('click',checkTable);
+$('#revealBtn').addEventListener('click',revealTable);
+
+addEventListener('resize',()=>{ if(ranOnce){drawSim(totalCm,dots.length,Math.max(0,v0+a*(dots.length-1)*T),(dots.length-1)*T);buildTape();drawGraph();} else drawSimEmpty(); });
+
+// init
+syncSld(); drawSimEmpty();
+</script>
+</body>
+</html>
